@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NutriAI Pro - Aqlli AI Nutritsiya Trekeri</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            success: '#10B981',
+                            warning: '#F59E0B',
+                            alert: '#EF4444',
+                            accent: '#3B82F6'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .progress-ring__circle {
+            transition: stroke-dashoffset 0.35s;
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-900 dark:bg-gray-900 dark:text-gray-100 min-h-screen transition-colors duration-200">
+
+    <div id="app" class="max-w-md mx-auto bg-white dark:bg-gray-950 min-h-screen shadow-xl relative pb-24 flex flex-col">
+        
+        <header class="p-4 flex justify-between items-center border-b border-gray-100 dark:border-gray-800 sticky top-0 bg-white/80 dark:bg-gray-950/80 backdrop-blur-md z-40">
+            <div class="flex items-center gap-2">
+                <div class="w-8 h-8 bg-emerald-500 rounded-lg flex items-center justify-center text-white font-bold">N</div>
+                <h1 class="text-xl font-bold tracking-tight">Nutri<span class="text-emerald-500">AI</span></h1>
+            </div>
+            <div class="flex items-center gap-3">
+                <button id="themeToggle" class="p-2 rounded-xl bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300">
+                    <i data-lucide="moon" class="w-5 h-5 hidden dark:block"></i>
+                    <i data-lucide="sun" class="w-5 h-5 block dark:hidden"></i>
+                </button>
+            </div>
+        </header>
+
+        <main class="flex-1 overflow-y-auto p-4 space-y-6">
+            
+            <section id="onboardingView" class="hidden space-y-6 py-4">
+                <div class="text-center">
+                    <h2 class="text-2xl font-bold mb-2">NutriAI Pro-ga xush kelibsiz</h2>
+                    <p class="text-gray-500 dark:text-gray-400 text-sm">Siz uchun shaxsiy nutritsiya rejasini hisoblashimiz uchun ma'lumotlaringizni kiriting.</p>
+                </div>
+                <form id="onboardingForm" class="space-y-4">
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold uppercase tracking-wider text-gray-500 mb-1">Yoshingiz</label>
+                            <input type="number" id="userAge" required min="10" max="100" class="w-full p-3 rounded-xl border border-gray-200 dark:border-gray-800 bg-transparent" placeholder="Masalan: 25">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase tracking-wider text-gray-500 mb-1">Jinsingiz</label>
+                            <select id="userGender" required class="w-full p-3 rounded-xl border border-gray-200 dark:border-gray-800 bg-transparent">
+                                <option value="male">Erkak</option>
+                                <option value="female">Ayol</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold uppercase tracking-wider text-gray-500 mb-1">Bo'yingiz (cm)</label>
+                            <input type="number" id="userHeight" required class="w-full p-3 rounded-xl border border-gray-200 dark:border-gray-800 bg-transparent" placeholder="Masalan: 175">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase tracking-wider text-gray-500 mb-1">Vazningiz (kg)</label>
+                            <input type="number" id="userWeight" required class="w-full p-3 rounded-xl border border-gray-200 dark:border-gray-800 bg-transparent" placeholder="Masalan: 70">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-gray-500 mb-1">Maqsadli vazn (kg)</label>
+                        <input type="number" id="userGoalWeight" required class="w-full p-3 rounded-xl border border-gray-200 dark:border-gray-800 bg-transparent" placeholder="Masalan: 65">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-gray-500 mb-1">Faollik darajasi</label>
+                        <select id="userActivity" required class="w-full p-3 rounded-xl border border-gray-200 dark:border-gray-800 bg-transparent">
+                            <option value="sedentary">Kam harakat (Ofis ishi)</option>
+                            <option value="light">Yengil faol (Haftada 1-3 kun mashq)</option>
+                            <option value="moderate">O'rtacha faol (Haftada 3-5 kun mashq)</option>
+                            <option value="heavy">Juda faol (Har kuni og'ir mashq)</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-semibold p-4 rounded-xl shadow-lg shadow-emerald-500/20 transition">
+                        Hisoblash va Boshlash
+                    </button>
+                </form>
+            </section>
+
+            <section id="dashboardView" class="space-y-6">
+                <div class="flex flex-col items-center justify-center p-6 bg-gray-50 dark:bg-gray-900/50 rounded-2xl border border-gray-100 dark:border-gray-900">
+                    <div class="relative w-48 h-48">
+                        <svg class="w-full h-full">
+                            <circle class="text-gray-200 dark:text-gray-800" stroke-width="12" stroke="currentColor" fill="transparent" r="80" cx="96" cy="96"/>
+                            <circle id="progressCircle" class="progress-ring__circle text-brand-success" stroke-width="12" stroke-linecap="round" stroke="currentColor" fill="transparent" r="80" cx="96" cy="96"/>
+                        </svg>
+                        <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                            <span id="progressPercentage" class="text-4xl font-extrabold tracking-tight">0%</span>
+                            <span class="text-xs uppercase tracking-widest text-gray-400 mt-1">Kunlik Limit</span>
+                        </div>
+                    </div>
+                    <div id="limitWarning" class="mt-4 px-4 py-2 bg-red-50 text-red-600 dark:bg-red-950/50 dark:text-red-400 rounded-xl text-xs font-medium hidden text-center">
+                        ⚠️ Bugungi nutritsiya limiti to'ldi.
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-4 gap-2 text-center">
+                    <div class="bg-gray-50 dark:bg-gray-900 p-3 rounded-xl border border-gray-100 dark:border-gray-900">
+                        <span id="macroProtein" class="block font-bold text-base text-blue-500">0g</span>
+                        <span class="text-[10px] uppercase tracking-wider text-gray-400">Oqsil</span>
+                    </div>
+                    <div class="bg-gray-50 dark:bg-gray-900 p-3 rounded-xl border border-gray-100 dark:border-gray-900">
+                        <span id="macroCarbs" class="block font-bold text-base text-amber-500">0g</span>
+                        <span class="text-[10px] uppercase tracking-wider text-gray-400">Uglevod</span>
+                    </div>
+                    <div class="bg-gray-50 dark:bg-gray-900 p-3 rounded-xl border border-gray-100 dark:border-gray-900">
+                        <span id="macroFat" class="block font-bold text-base text-red-400">0g</span>
+                        <span class="text-[10px] uppercase tracking-wider text-gray-400">Yog'</span>
+                    </div>
+                    <div class="bg-gray-50 dark:bg-gray-900 p-3 rounded-xl border border-gray-100 dark:border-gray-900">
+                        <span id="macroCalories" class="block font-bold text-base text-emerald-500">0 kkal</span>
+                        <span class="text-[10px] uppercase tracking-wider text-gray-400">Kaloriya</span>
+                    </div>
+                </div>
+
+                <div class="p-4 bg-blue-50/50 dark:bg-blue-950/20 rounded-2xl border border-blue-100 dark:border-blue-950/50 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="p-2 bg-blue-500 text-white rounded-xl">
+                            <i data-lucide="droplet" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-sm">Suv balansi</h4>
+                            <p class="text-xs text-gray-500"><span id="waterCount">0</span>/8 stakan ichildi</p>
+                        </div>
+                    </div>
+                    <button id="addWaterBtn" class="bg-blue-500 hover:bg-blue-600 text-white p-2 rounded-xl text-xs font-semibold px-4 transition">
+                        Suv ichish
+                    </button>
+                </div>
+
+                <div id="aiInsightsCard" class="p-4 bg-gradient-to-br from-emerald-50 to-teal-50 dark:from-emerald-950/20 dark:to-teal-950/20 rounded-2xl border border-emerald-100/50 dark:border-emerald-900/30">
+                    <div class="flex items-center gap-2 mb-2">
+                        <i data-lucide="sparkles" class="w-4 h-4 text-emerald-500"></i>
+                        <h4 class="font-bold text-sm text-emerald-800 dark:text-emerald-400">AI Shaxsiy Strategiyasi</h4>
+                    </div>
+                    <p id="aiInsightText" class="text-xs leading-relaxed text-gray-600 dark:text-gray-300">
+                        Sizning metabolik profilingiz muvaffaqiyatli ishga tushirildi. Quyidagi AI Vision bo'limi orqali birinchi taomingizni suratga oling yoki simulyatsiya qiling.
+                    </p>
+                </div>
+            </section>
+
+            <section id="analysisView" class="hidden space-y-4">
+                <h3 class="text-lg font-bold">AI Computer Vision Kamera Tahlili</h3>
+                
+                <div class="border-2 border-dashed border-gray-200 dark:border-gray-800 rounded-2xl p-6 text-center space-y-4 relative">
+                    <input type="file" id="cameraInput" accept="image/*" class="absolute inset-0 opacity-0 cursor-pointer">
+                    <div class="py-4">
+                        <i data-lucide="camera" class="w-12 h-12 mx-auto text-gray-400 mb-2"></i>
+                        <p class="text-sm font-medium">Taomni suratga oling yoki yuklang</p>
+                        <p class="text-xs text-gray-400 mt-1">Tizim Vision API integratsiyasiga tayyor</p>
+                    </div>
+                </div>
+
+                <div class="bg-gray-50 dark:bg-gray-900 p-4 rounded-xl border border-gray-100 dark:border-gray-900 space-y-3">
+                    <label class="block text-xs font-bold tracking-wider text-gray-400 uppercase">AI Vision API Sinov Platformasi</label>
+                    <select id="mockAIPayloads" class="w-full p-3 rounded-xl bg-white dark:bg-gray-950 border border-gray-200 dark:border-gray-800 text-sm">
+                        <option value="salad">Yashil sabzavotli salat (+3% ring)</option>
+                        <option value="chicken">Grilda pishirilgan tovuq ko'kragi (+5% ring)</option>
+                        <option value="pasta">Krem-sousli pasta (+10% ring)</option>
+                        <option value="burger">Double CHizburger va fri (+25% ring)</option>
+                        <option value="pizza">Pepperoni pitsa bo'lagi (+20% ring)</option>
+                    </select>
+                    <button id="triggerAISimulation" class="w-full bg-gray-900 dark:bg-white dark:text-gray-950 text-white text-xs font-bold p-3 rounded-xl tracking-wider uppercase">
+                        Taomni AI orqali tahlil qilish
+                    </button>
+                </div>
+            </section>
+
+            <section id="historyView" class="hidden space-y-4">
+                <div class="flex justify-between items-center">
+                    <h3 class="text-lg font-bold">Taomlar Tarixi</h3>
+                    <select id="historyFilter" class="p-2 text-xs rounded-xl bg-gray-100 dark:bg-gray-800 border-none">
+                        <option value="today">Bugun</option>
+                        <option value="week">Shu hafta</option>
+                        <option value="month">Shu oy</option>
+                    </select>
+                </div>
+                <div id="historyLogList" class="space-y-3">
+                    </div>
+            </section>
+
+        </main>
+
+        <nav class="absolute bottom-0 inset-x-0 bg-white/90 dark:bg-gray-950/90 backdrop-blur-md border-t border-gray-100 dark:border-gray-900 p-2 flex justify-around items-center z-40">
+            <button data-target="dashboardView" class="nav-btn flex flex-col items-center gap-1 text-emerald-500 transition">
+                <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                <span class="text-[10px] font-medium">Asosiy</span>
+            </button>
+            <button data-target="analysisView" class="nav-btn flex flex-col items-center gap-1 text-gray-400 transition">
+                <i data-lucide="aperture" class="w-5 h-5"></i>
+                <span class="text-[10px] font-medium">AI Vision</span>
+            </button>
+            <button data-target="historyView" class="nav-btn flex flex-col items-center gap-1 text-gray-400 transition">
+                <i data-lucide="history" class="w-5 h-5"></i>
+                <span class="text-[10px] font-medium">Tarix</span>
+            </button>
+        </nav>
+    </div>
+
+    <script>
+        // Tizim holati (State)
+        let appState = {
+            userProfile: null,
+            dailyLog: {
+                currentPercentage: 0,
+                calories: 0,
+                protein: 0,
+                carbs: 0,
+                fat: 0,
+                water: 0,
+                lastResetTimestamp: null
+            },
+            history: []
+        };
+
+        // Nutritsion AI Ma'lumotlar Bazasi (Tahlil algoritmi)
+        const mockAIVisionPayloads = {
+            salad: { name: 'Yashil sabzavotli salat', type: 'Sog\'lom', value: 3, cal: 150, p: 4, c: 12, f: 2, score: 95, reason: 'Yuqori kletchatka, vitaminlarga boy, trans-yog\'larsiz mukammal tanlov.' },
+            chicken: { name: 'Tovuq ko\'kragi', type: 'Sog\'lom', value: 5, cal: 280, p: 35, c: 0, f: 4, score: 92, reason: 'Toza oqsil manbai, mushaklar tiklanishi va ozish uchun juda samarali.' },
+            pasta: { name: 'Karbonara pastasi', type: 'O\'rtacha', value: 10, cal: 680, p: 18, c: 85, f: 24, score: 48, reason: 'Uglevod miqdori juda yuqori, qaymoqli sous tarkibida to\'yingan yog\'lar ko\'p.' },
+            burger: { name: 'Double CHizburger va fri', type: 'Nosog\'lom', value: 25, cal: 850, p: 32, c: 48, f: 42, score: 25, reason: 'Yuqori trans-yog\'lar va natriy miqdori vazn ortishiga sabab bo\'ladi.' },
+            pizza: { name: 'Pepperoni Pitsa', type: 'Nosog\'lom', value: 20, cal: 580, p: 22, c: 64, f: 26, score: 32, reason: 'Qayta ishlangan go\'sht (kolbasa) va yuqori glyatsemik indeksli xamir.' }
+        };
+
+        // Lucide ikonalarini render qilish
+        lucide.createIcons();
+
+        // DOM Elementlari
+        const progressCircle = document.getElementById('progressCircle');
+        const progressPercentage = document.getElementById('progressPercentage');
+        const limitWarning = document.getElementById('limitWarning');
+        const themeToggle = document.getElementById('themeToggle');
+        const onboardingView = document.getElementById('onboardingView');
+        const dashboardView = document.getElementById('dashboardView');
+        const analysisView = document.getElementById('analysisView');
+        const historyView = document.getElementById('historyView');
+        const historyLogList = document.getElementById('historyLogList');
+
+        const radius = progressCircle.r.baseVal.value;
+        const circumference = radius * 2 * Math.PI;
+        progressCircle.style.strokeDasharray = `${circumference} ${circumference}`;
+        progressCircle.style.strokeDashoffset = circumference;
+
+        // Dark/Light Mode boshqaruvi
+        themeToggle.addEventListener('click', () => {
+            document.documentElement.classList.toggle('dark');
+            localStorage.setItem('theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+        });
+        if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+        }
+
+        // Sahifalar navigatsiyasi
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const targetViewId = e.currentTarget.getAttribute('data-target');
+                
+                [dashboardView, analysisView, historyView].forEach(view => view.classList.add('hidden'));
+                if(appState.userProfile) {
+                    document.getElementById(targetViewId).classList.remove('hidden');
+                } else {
+                    onboardingView.classList.remove('hidden');
+                }
+
+                document.querySelectorAll('.nav-btn').forEach(b => b.classList.replace('text-emerald-500', 'text-gray-400'));
+                e.currentTarget.classList.replace('text-gray-400', 'text-emerald-500');
+            });
+        });
+
+        // Profil yaratish formasi submmiti
+        document.getElementById('onboardingForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            appState.userProfile = {
+                age: document.getElementById('userAge').value,
+                gender: document.getElementById('userGender').value,
+                height: document.getElementById('userHeight').value,
+                weight: document.getElementById('userWeight').value,
+                goalWeight: document.getElementById('userGoalWeight').value,
+                activity: document.getElementById('userActivity').value
+            };
+            localStorage.setItem('nutriAI_profile', JSON.stringify(appState.userProfile));
+            onboardingView.classList.add('hidden');
+            dashboardView.classList.remove('hidden');
+            initializeSystemState();
+        });
+
+        // SVG Progress Ring dinamik hisoblagichi va ranglar o'zgarishi
+        function updateProgressRing(percent) {
+            const offset = circumference - (Math.min(percent, 100) / 100) * circumference;
+            progressCircle.style.strokeDashoffset = offset;
+            progressPercentage.innerText = `${Math.round(percent)}%`;
+
+            // Ranglar spektri talab bo'yicha (0-30 Yashil, 31-60 Sariq, 61-90 To'q sariq, 91-100 Qizil)
+            progressCircle.classList.remove('text-brand-success', 'text-amber-500', 'text-brand-warning', 'text-brand-alert');
+            if (percent <= 30) progressCircle.classList.add('text-brand-success');
+            else if (percent <= 60) progressCircle.classList.add('text-amber-500');
+            else if (percent <= 90) progressCircle.classList.add('text-brand-warning');
+            else progressCircle.classList.add('text-brand-alert');
+
+            if (percent >= 100) {
+                limitWarning.classList.remove('hidden');
+            } else {
+                limitWarning.classList.add('hidden');
+            }
+        }
+
+        // Har kuni 00:00 da avtomatik tozalash mantiqi (Lokal vaqt bilan)
+        function verifyDateBoundary() {
+            const todayStr = new Date().toDateString();
+            if (appState.dailyLog.lastResetTimestamp !== todayStr) {
+                appState.dailyLog = {
+                    currentPercentage: 0,
+                    calories: 0,
+                    protein: 0,
+                    carbs: 0,
+                    fat: 0,
+                    water: 0,
+                    lastResetTimestamp: todayStr
+                };
+                saveStateToLocalStorage();
+                renderMetricsDashboard();
+            }
+        }
+
+        function saveStateToLocalStorage() {
+            localStorage.setItem('nutriAI_log', JSON.stringify(appState.dailyLog));
+            localStorage.setItem('nutriAI_history', JSON.stringify(appState.history));
+        }
+
+        function renderMetricsDashboard() {
+            updateProgressRing(appState.dailyLog.currentPercentage);
+            document.getElementById('macroProtein').innerText = `${appState.dailyLog.protein}g`;
+            document.getElementById('macroCarbs').innerText = `${appState.dailyLog.carbs}g`;
+            document.getElementById('macroFat').innerText = `${appState.dailyLog.fat}g`;
+            document.getElementById('macroCalories').innerText = `${appState.dailyLog.calories} kkal`;
+            document.getElementById('waterCount').innerText = appState.dailyLog.water;
+        }
+
+        // Suv hisoblagich hodisasi
+        document.getElementById('addWaterBtn').addEventListener('click', () => {
+            verifyDateBoundary();
+            if(appState.dailyLog.water < 8) {
+                appState.dailyLog.water++;
+                saveStateToLocalStorage();
+                renderMetricsDashboard();
+            }
+        });
+
+        // AI Vision Simulyator Ishga Tushirish
+        document.getElementById('triggerAISimulation').addEventListener('click', () => {
+            verifyDateBoundary();
+            
+            if (appState.dailyLog.currentPercentage >= 100) {
+                alert("Kunlik ovqatlanish chegarasiga yetgansiz. Qo'shimcha element qo'shib bo'lmaydi.");
+                return;
+            }
+
+            const payloadKey = document.getElementById('mockAIPayloads').value;
+            const item = mockAIVisionPayloads[payloadKey];
+
+            // State-ni yangilash
+            appState.dailyLog.currentPercentage = Math.min(appState.dailyLog.currentPercentage + item.value, 100);
+            appState.dailyLog.calories += item.cal;
+            appState.dailyLog.protein += item.p;
+            appState.dailyLog.carbs += item.c;
+            appState.dailyLog.fat += item.f;
+
+            // Tarix ro'yxatiga qo'shish
+            const historyItem = {
+                id: Date.now(),
+                name: item.name,
+                type: item.type,
+                addedPct: item.value,
+                calories: item.cal,
+                score: item.score,
+                reason: item.reason,
+                timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                dateStr: new Date().toDateString()
+            };
+
+            appState.history.unshift(historyItem);
+            
+            // AI Maslahatini dinamik o'zgartirish
+            document.getElementById('aiInsightText').innerText = `${item.name} muvaffaqiyatli tahlil qilindi. ${item.reason} Bu sizning vazn yo'qotish maqsadlaringizga bevosita ta'sir ko'rsatadi.`;
+
+            saveStateToLocalStorage();
+            renderMetricsDashboard();
+            rebuildHistoryDOM();
+            
+            // Dashboard oynasiga qaytarish
+            document.querySelector('[data-target="dashboardView"]').click();
+        });
+
+        // Tarix ro'yxatini render qilish
+        function rebuildHistoryDOM() {
+            historyLogList.innerHTML = '';
+            const filterValue = document.getElementById('historyFilter').value;
+            
+            let filtered = appState.history;
+            if(filterValue === 'today') {
+                const todayStr = new Date().toDateString();
+                filtered = appState.history.filter(h => h.dateStr === todayStr);
+            }
+
+            if(filtered.length === 0) {
+                historyLogList.innerHTML = `<p class="text-xs text-gray-400 text-center py-6">Ushbu vaqt oralig'ida taomlar topilmadi.</p>`;
+                return;
+            }
+
+            filtered.forEach(item => {
+                let badgeColor = 'bg-emerald-100 text-emerald-800';
+                if(item.type === 'O\'rtacha') badgeColor = 'bg-amber-100 text-amber-800';
+                if(item.type === 'Nosog\'lom') badgeColor = 'bg-red-100 text-red-800';
+
+                const el = document.createElement('div');
+                el.className = 'bg-gray-50 dark:bg-gray-900 p-4 rounded-xl border border-gray-100 dark:border-gray-900 space-y-2';
+                el.innerHTML = `
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <h4 class="font-bold text-sm">${item.name}</h4>
+                            <span class="text-[10px] text-gray-400">${item.timestamp}</span>
+                        </div>
+                        <span class="text-[10px] uppercase tracking-wider font-extrabold px-2 py-0.5 rounded-full ${badgeColor}">${item.type}</span>
+                    </div>
+                    <p class="text-xs text-gray-500 dark:text-gray-400">${item.reason}</p>
+                    <div class="flex justify-between text-[11px] font-semibold text-gray-400 border-t border-gray-200/50 dark:border-gray-800 pt-2">
+                        <span>Energiya: <span class="text-gray-700 dark:text-gray-200">${item.calories} kkal</span></span>
+                        <span>Sog'lik indeksi: <span class="text-emerald-500">${item.score}/100</span></span>
+                        <span>Ringga ta'siri: <span class="text-gray-700 dark:text-gray-200">+${item.addedPct}%</span></span>
+                    </div>
+                `;
+                historyLogList.appendChild(el);
+            });
+        }
+
+        document.getElementById('historyFilter').addEventListener('change', rebuildHistoryDOM);
+
+        // Ilovani birinchi marta ishga tushirish (Local Storage tekshiruvi)
+        function initializeSystemState() {
+            const cachedProfile = localStorage.getItem('nutriAI_profile');
+            const cachedLog = localStorage.getItem('nutriAI_log');
+            const cachedHistory = localStorage.getItem('nutriAI_history');
+
+            if (cachedProfile) {
+                appState.userProfile = JSON.parse(cachedProfile);
+                onboardingView.classList.add('hidden');
+                dashboardView.remove('hidden');
+                
+                if (cachedLog) appState.dailyLog = JSON.parse(cachedLog);
+                if (cachedHistory) appState.history = JSON.parse(cachedHistory);
+                
+                verifyDateBoundary();
+                renderMetricsDashboard();
+                rebuildHistoryDOM();
+            } else {
+                dashboardView.classList.add('hidden');
+                onboardingView.classList.remove('hidden');
+            }
+        }
+
+        // Haqiqiy telefonda kameradan surat olish jarayoni uchun hook
+        document.getElementById('cameraInput').addEventListener('change', (e) => {
+            if(e.target.files.length > 0) {
+                alert("Rasm muvaffaqiyatli qabul qilindi. Tizim uni Google Cloud Vision yoki OpenAI GPT-4o API orqali qayta ishlashga tayyor.");
+            }
+        });
+
+        // Ilovani yuklash
+        initializeSystemState();
+    </script>
+</body>
+</html>
